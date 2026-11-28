@@ -1,14 +1,16 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import ReactDOM from "react-dom/client";
 import "./styles/index.css";
 
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import MemberPage from "@portal/AppContainer";
-import MemberLogin from "@auth/GoogleRedirect";
-import SignUp from "@auth/SignUp";
-import NewUserCont from "@auth/NewUserCont";
 import LandingPage from "@landing/LandingPage";
-import Maintenance from "@landing/Maintenance";
+
+const MemberPage = lazy(() => import("@portal/AppContainer"));
+const MemberLogin = lazy(() => import("@auth/GoogleRedirect"));
+const SignUp = lazy(() => import("@auth/SignUp"));
+const NewUserCont = lazy(() => import("@auth/NewUserCont"));
+const Maintenance = lazy(() => import("@landing/Maintenance"));
+const LivePortalGate = lazy(() => import("./localPortal/LivePortalGate"));
 
 import firebase from "firebase/compat/app";
 import "firebase/compat/auth";
@@ -17,7 +19,6 @@ import { getDatabase, connectDatabaseEmulator } from "firebase/database";import
 import { isLocalPortalDemo, isReadOnlyLivePortal } from "./localPortal/config";
 import { demoFirebase, demoDatabase, demoStorage, loadLocalMemberSnapshot } from "./localPortal/runtime";
 import { createReadOnlyFirebase } from "./localPortal/readOnly";
-import LivePortalGate from "./localPortal/LivePortalGate";
 import "./styles/terminal-theme.css";
 
 const firebaseConfig = {
@@ -68,7 +69,8 @@ class Full extends React.Component {
   render() {
     return (
       <Router>
-        <Routes>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-gray-500">Loading...</div>}>
+          <Routes>
           <Route
             path="/"
             element={
@@ -118,7 +120,8 @@ class Full extends React.Component {
             }
           ></Route>
           <Route path="/maintenance" element={<Maintenance />}></Route>
-        </Routes>
+          </Routes>
+        </Suspense>
       </Router>
     );
   }
