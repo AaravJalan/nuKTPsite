@@ -910,8 +910,8 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
                 <div className="text-center py-4 text-gray-600">Loading users...</div>
               ) : (
                 <div className="mt-4 max-h-96 overflow-y-auto border border-gray-200 rounded-md">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gradient-to-r from-blue-50 to-blue-100 sticky top-0">
+                  <table className="min-w-full">
+                    <thead className="sticky top-0">
                       <tr>
                         <th className="px-4 py-3 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">
                           Name

@@ -13,6 +13,7 @@ import Footer from "./Footer";
 import useWorldParallax from "./useWorldParallax";
 import "./arcade.css";
 import "./campus.css";
+import "@/styles/terminal-theme.css";
 import "./immersive.css";
 import "./ascii-world.css";
 
