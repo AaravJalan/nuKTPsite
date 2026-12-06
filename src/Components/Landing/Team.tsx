@@ -27,7 +27,7 @@ const people = [
   { name: "Julia Zhao", role: "VP of Marketing", imageUrl: JuliaPic, linkedin: "https://www.linkedin.com/in/julia-zhao123" },
   { name: "Trevon Pyles", role: "VP of DEI", imageUrl: TrevonPic, linkedin: "https://www.linkedin.com/in/trevonpyles" },
   { name: "Sophia Myint", role: "VP of Pledge Experience", imageUrl: SophiaPic, linkedin: "https://www.linkedin.com/in/sophiamyint" },
-  { name: "Marco Hartono", role: "VP of Member Experience", imageUrl: MarcoPic, linkedin: "https://www.linkedin.com/in/marco-hartono" },
+  { name: "Marco Hartono", role: "VP of Member Experience", imageUrl: MarcoPic, linkedin: "https://www.linkedin.com/in/marco-hartono-756b34313/" },
   { name: "Nnamdi Nwosu", role: "VP of Finance", imageUrl: NnamdiPic, linkedin: "https://linkedin.com/in/nnamdi-nwosu1" },
 ];
 
