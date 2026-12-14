@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useMemo } from "react";
 import { graduationYear } from "./directoryModel";
 import ProfileAvatar from "./ProfileAvatar";
 import {
@@ -20,20 +20,7 @@ function toDisplayString(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-function Directory(props: any) {
-  const alumni = props.population === "alumni";
-  const [searchVal, setSearchVal] = React.useState("");
-  const [showType, setShowType] = React.useState("Everyone");
-  const [shownDirectory, setShownDirectory]:any = React.useState([{}, 0]); // [directory, amount of results]
-
-  function searchBarChange(val: string) {
-    setSearchVal(val.toLowerCase());
-  }
-
-  function funnelChange(val: string) {
-    setShowType(val);
-  }
-
+function filterDirectory(directory: Record<string, Record<string, UserProfileType>>, alumni: boolean, searchVal: string, showType: string) {
   function profileIncludesSearch(profile: any, search_val: string) {
     if (alumni && graduationYear(profile).includes(search_val)) return true;
     const searches = alumni
@@ -75,26 +62,36 @@ function Directory(props: any) {
     }
   }
 
-  function generateVisibleDirectory(): void {
-    var newDir: any = {};
-    var total_results = 0;
-    for (var letter in props.directory) {
-      for (var uid in props.directory[letter]) {
-        if (profileMatches(props.directory[letter][uid])) {
-          if (!(letter in newDir)) {
-            newDir[letter] = {};
-          }
-          newDir[letter][uid] = props.directory[letter][uid];
-          total_results++;
-        }
-      }
-    }
-    setShownDirectory([newDir, total_results]);
+  let count = 0;
+  const groups = Object.entries(directory).map(([letter, people]) => {
+    const offset = count;
+    const rows = Object.entries(people).filter(([, person]) => profileMatches(person));
+    count += rows.length;
+    return { letter, rows, offset };
+  }).filter(group => group.rows.length);
+  return { groups, count };
+}
+
+// Queue every avatar, but give the first screen priority over offscreen rows.
+const FIRST_SCREEN_ROWS = 10;
+
+function Directory(props: any) {
+  const alumni = props.population === "alumni";
+  const [searchVal, setSearchVal] = React.useState("");
+  const [showType, setShowType] = React.useState("Everyone");
+
+  function searchBarChange(val: string) {
+    setSearchVal(val.toLowerCase());
   }
 
-  useEffect(() => {
-    generateVisibleDirectory();
-  }, [searchVal, showType, props.directory]);
+  function funnelChange(val: string) {
+    setShowType(val);
+  }
+
+  const { groups, count } = useMemo(
+    () => filterDirectory(props.directory, alumni, searchVal, showType),
+    [props.directory, alumni, searchVal, showType]
+  );
 
   return (
     <aside
@@ -128,13 +125,13 @@ function Directory(props: any) {
         <h2 className="text-lg font-bold bg-gradient-to-r from-blue-700 to-indigo-500 bg-clip-text text-transparent">{alumni ? "Alumni Directory" : "Member Directory"}</h2>
         {searchVal === "" && showType === "Everyone" && (
           <p className="mt-1 text-sm text-gray-600">
-            Search directory of {shownDirectory[1]} {alumni ? "alumni" : "members"}
+            Search directory of {count} {alumni ? "alumni" : "members"}
           </p>
         )}
         {!(searchVal === "" && showType === "Everyone") && (
           <p className="mt-1 text-sm text-gray-600">
-            Showing {shownDirectory[1]} search result
-            {shownDirectory[1] != 1 && "s"}
+            Showing {count} search result
+            {count != 1 && "s"}
           </p>
         )}
         <form className="mt-6 flex" onSubmit={(event) => event.preventDefault()}>
@@ -203,59 +200,48 @@ function Directory(props: any) {
           </button>
         </form>
       </div>
-      {shownDirectory[1] === 0 && <p role="status" className="px-6 py-4 text-sm text-gray-500">No matching {alumni ? "alumni" : "members"}.</p>}
+      {count === 0 && <p role="status" className="px-6 py-4 text-sm text-gray-500">No matching {alumni ? "alumni" : "members"}.</p>}
 
       <nav
         className="min-h-0 flex-1 overflow-y-auto pb-[120px] sm:pb-[61px]"
         aria-label="Directory"
       >
-        {Object.keys(shownDirectory[0]).map((letter) => ( // For each letter in the directory of visible profiles
-          <div key={letter} className={"relative"}>
+        {groups.map(({ letter, rows, offset }) => (
+          <div key={letter} className="relative">
             <ul role="list" className="relative z-0 divide-y divide-gray-200">
-              {Object.keys(shownDirectory[0][letter]) //for each profile under the letter
-                .sort((uidA: string, uidB: string) => {
-                  // Sort alphabetically by name
-                  const nameA = toDisplayString(shownDirectory[0][letter][uidA].name).toLowerCase();
-                  const nameB = toDisplayString(shownDirectory[0][letter][uidB].name).toLowerCase();
-                  return nameA.localeCompare(nameB);
-                })
-                .map((uid: string) => {
-                  const person = shownDirectory[0][letter][uid]; //individual profile
-                  const personName = toDisplayString(person?.name) || "Member";
-                  const personRole = toDisplayString(person?.role);
-                  const gradYear = alumni ? graduationYear(person) : "";
-                  const roleLabel = gradYear || personRole;
-                  const roleStyle = alumni ? "alumni" : /^pledge$/i.test(personRole.trim()) ? "pledge" : /^(VP of|President|Vice President|Co-President|Treasurer|Secretary)/i.test(personRole) ? "exec" : "member";
-                  const personImage = toDisplayString(person?.pfp_thumb_link) || toDisplayString(person?.profile_pic_link);
-                  return (
-                    <li key={uid}>
-                      <button
-                        type="button"
-                        onClick={() => props.onSelectProfile(uid)}
-                        aria-pressed={uid === props.activeProfile}
-                        className={classNames(
-                          "portal-directory-member relative flex items-center transition-colors"
-                        )}
-                      >
-                        <div className="flex-shrink-0">
-                          <ProfileAvatar
-                            className="h-10 w-10 rounded-full object-cover"
-                            src={personImage}
-                            name={personName}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </div>
-                        <div className="portal-directory-person">
-                            <span className="portal-directory-name">
-                              {personName}
-                            </span>
-                            {roleLabel && <span className="portal-directory-role" data-role={roleStyle}>{roleLabel}</span>}
-                        </div>
-                      </button>
-                    </li>
-                  );
-                })}
+              {rows.map(([uid, person], index) => {
+                const personName = toDisplayString(person?.name) || "Member";
+                const personRole = toDisplayString(person?.role);
+                const gradYear = alumni ? graduationYear(person) : "";
+                const roleLabel = gradYear || personRole;
+                const roleStyle = alumni ? "alumni" : /^pledge$/i.test(personRole.trim()) ? "pledge" : /^(VP of|President|Vice President|Co-President|Treasurer|Secretary)/i.test(personRole) ? "exec" : "member";
+                return (
+                  <li key={uid}>
+                    <button
+                      type="button"
+                      onClick={() => props.onSelectProfile(uid)}
+                      aria-pressed={uid === props.activeProfile}
+                      className={classNames(
+                        "portal-directory-member relative flex items-center transition-colors"
+                      )}
+                    >
+                      <div className="flex-shrink-0">
+                        <ProfileAvatar
+                          profile={person}
+                          name={personName}
+                          priority={offset + index < FIRST_SCREEN_ROWS ? "auto" : "low"}
+                        />
+                      </div>
+                      <div className="portal-directory-person">
+                          <span className="portal-directory-name">
+                            {personName}
+                          </span>
+                          {roleLabel && <span className="portal-directory-role" data-role={roleStyle}>{roleLabel}</span>}
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}

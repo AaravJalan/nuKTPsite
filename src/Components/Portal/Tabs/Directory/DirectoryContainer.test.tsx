@@ -52,3 +52,61 @@ test('an empty alumni population gives an empty state instead of a loading scree
   act(() => root.render(<Harness population="alumni" directory={{ me: profiles.me }} />));
   expect(container.querySelector('[role=status]').textContent).toBe('No alumni to display.');
 });
+
+test('switching profiles immediately replaces the old photo and keeps the preview if the large photo fails', () => {
+  const directory = {
+    me: { name: 'Alice', pfp_thumb_link: '/a-small', pfp_large_link: '/a-large' },
+    other: { name: 'Bob', pfp_thumb_link: '/b-small', pfp_large_link: '/b-large' },
+  };
+  act(() => root.render(<Harness population="members" directory={directory} />));
+  const avatar = container.querySelector('.portal-profile-avatar');
+  const previous = avatar.querySelector('img[src="/a-large"]');
+  act(() => container.querySelectorAll('.portal-directory-member')[1].click());
+  expect(avatar.contains(previous)).toBe(false);
+  const preview = avatar.querySelector('img[src="/b-small"]');
+  const photo = avatar.querySelector('img[src="/b-large"]');
+  act(() => preview.dispatchEvent(new Event('load')));
+  expect(preview.style.opacity).toBe('1');
+  expect(photo.style.opacity).toBe('0');
+  act(() => {
+    previous.dispatchEvent(new Event('load'));
+    photo.dispatchEvent(new Event('error'));
+  });
+  expect(avatar.querySelector('img[src="/a-large"]')).toBeNull();
+  expect(preview.style.opacity).toBe('1');
+  expect(photo.style.opacity).toBe('0');
+});
+
+test.each(['members', 'alumni'])('eagerly loads only %s photos, including offscreen profiles', population => {
+  const directory = {};
+  for (const group of ['members', 'alumni']) {
+    for (const name of 'ABCDEFGHIJK') {
+      const uid = group + name;
+      directory[uid] = {
+        name, role: group === 'alumni' ? 'Alumni' : 'Member',
+        pfp_thumb_link: '/' + uid + '-small', pfp_large_link: '/' + uid + '-large',
+        profile_pic_link: '/original',
+      };
+    }
+  }
+  act(() => root.render(<Harness population={population} directory={directory} />));
+  const icons = [...container.querySelectorAll('.portal-directory-member img')];
+  expect(icons).toHaveLength(22);
+  for (const icon of icons) {
+    expect(icon.getAttribute('loading')).toBe('eager');
+    expect(icon.getAttribute('src')).toMatch(new RegExp('^/' + population));
+  }
+  expect(icons.at(-1).getAttribute('src')).toBe('/' + population + 'K-large');
+  expect(container.querySelector('img[src="/original"]')).toBeNull();
+});
+
+test('uses a single photo when a resized version is missing or the two URLs match', () => {
+  const directory = {
+    me: { name: 'Anna', pfp_thumb_link: '/small', profile_pic_link: '/original' },
+    other: { name: 'Ben', pfp_thumb_link: '/same', pfp_large_link: '/same' },
+    legacy: { name: 'Cal', profile_pic_link: '/legacy' },
+  };
+  act(() => root.render(<Harness population="members" directory={directory} />));
+  const icons = [...container.querySelectorAll('.portal-directory-member img')];
+  expect(icons.map(img => img.getAttribute('src'))).toEqual(['/small', '/same', '/legacy']);
+});
