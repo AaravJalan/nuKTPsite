@@ -225,7 +225,7 @@ function Directory(props: any) {
                         "portal-directory-member relative flex items-center transition-colors"
                       )}
                     >
-                      <div className="flex-shrink-0">
+                      <div className="flex flex-shrink-0 items-center">
                         <ProfileAvatar
                           profile={person}
                           name={personName}
