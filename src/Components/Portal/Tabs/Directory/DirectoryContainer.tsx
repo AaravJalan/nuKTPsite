@@ -14,17 +14,18 @@ export default function DirectoryContainer(props: {
   const [directoryVisible, setDirectoryVisible] = useState(!props.initialProfileUid);
   const { activeProfile, setActiveProfile }: any = useContext(ActiveProfileContext);
   const profiles = useMemo(() => selectDirectory(props.fullPubDir, population), [props.fullPubDir, population]);
-  const ids = Object.keys(profiles).sort((a, b) => profiles[a].name.localeCompare(profiles[b].name));
+  const ids = useMemo(() => Object.keys(profiles).sort((a, b) => profiles[a].name.localeCompare(profiles[b].name)), [profiles]);
   const fallback = props.initialProfileUid && profiles[props.initialProfileUid] ? props.initialProfileUid : profiles[props.uid] ? props.uid : ids[0];
   const selected = profiles[activeProfile] ? activeProfile : fallback;
   const grouped = useMemo(() => {
     const groups: Record<string, Record<string, UserProfileType>> = {};
-    Object.entries(profiles).sort(([, a], [, b]) => a.name.localeCompare(b.name)).forEach(([uid, profile]) => {
+    ids.forEach((uid) => {
+      const profile = profiles[uid];
       const letter = profile.name.trim().charAt(0).toUpperCase();
       (groups[letter] ||= {})[uid] = profile;
     });
     return groups;
-  }, [profiles]);
+  }, [ids, profiles]);
   useEffect(() => {
     if (props.initialProfileUid && profiles[props.initialProfileUid]) { setActiveProfile(props.initialProfileUid); setDirectoryVisible(false); }
   }, [profiles, props.initialProfileUid, setActiveProfile]);

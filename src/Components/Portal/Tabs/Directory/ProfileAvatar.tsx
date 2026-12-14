@@ -1,43 +1,46 @@
-import { useEffect, useState } from "react";
+import { memo, useState } from "react";
 
-export default function ProfileAvatar({
-  src,
-  name,
-  className = "",
-  loading,
-  decoding,
-}: {
-  src: string;
-  name: string;
-  className?: string;
-  loading?: "lazy" | "eager";
-  decoding?: "async" | "sync" | "auto";
-}) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
+type Priority = "high" | "auto" | "low";
 
-  const initial = (name.trim().charAt(0) || "?").toUpperCase();
-  if (!src || failed) {
-    return (
-      <div
-        className={`portal-avatar-placeholder ${className}`.trim()}
-        aria-hidden="true"
-      >
-        {initial}
-      </div>
-    );
-  }
-
+function AvatarImage({ src, priority }: { src: string; priority: Priority }) {
+  const [loaded, setLoaded] = useState(false);
   return (
     <img
-      className={className}
+      className="absolute inset-0 h-full w-full rounded-full object-cover"
       src={src}
       alt=""
-      loading={loading}
-      decoding={decoding}
-      onError={() => setFailed(true)}
+      loading="eager"
+      fetchPriority={priority}
+      decoding="async"
+      style={{ opacity: loaded ? 1 : 0 }}
+      onLoad={() => setLoaded(true)}
     />
   );
 }
+
+export default memo(function ProfileAvatar({ profile, name, priority }: {
+  profile: UserProfileType;
+  name: string;
+  priority: Priority;
+}) {
+  const url = (value: unknown) => typeof value === "string" ? value.trim() : "";
+  const thumbnail = url(profile.pfp_thumb_link);
+  const photo = url(profile.pfp_large_link) || thumbnail || url(profile.profile_pic_link);
+  const hasPreview = thumbnail && thumbnail !== photo;
+
+  // Directory rows warm the same URLs the detail view uses. Prioritize the
+  // thumbnail over its larger replacement until this person is selected.
+  return (
+    <div className="portal-avatar-placeholder relative rounded-full" aria-hidden="true">
+      {(name.trim().charAt(0) || "?").toUpperCase()}
+      {hasPreview && <AvatarImage key={thumbnail} src={thumbnail} priority={priority} />}
+      {photo && (
+        <AvatarImage
+          key={photo}
+          src={photo}
+          priority={hasPreview && priority !== "high" ? "low" : priority}
+        />
+      )}
+    </div>
+  );
+});

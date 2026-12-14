@@ -57,7 +57,6 @@ function IndivProfile(props: {
   if(!currProfile) {
     return <div></div>;
   }
-  const profileImage = asString(currProfile.pfp_large_link) || asString(currProfile.profile_pic_link);
   const profileName = asString(currProfile.name) || "Member";
   const profileEmail = props.alumni ? asString(currProfile.personal_email) : asString(currProfile.email);
   const resumeLink = asString(currProfile.resume_link);
@@ -189,8 +188,8 @@ function IndivProfile(props: {
             <div className="portal-profile-heading mx-auto max-w-5xl">
                 <div className="portal-profile-avatar">
                   <ProfileAvatar
-                    className="rounded-full object-cover"
-                    src={profileImage}
+                    profile={currProfile}
+                    priority="high"
                     name={profileName}
                   />
                 </div>
