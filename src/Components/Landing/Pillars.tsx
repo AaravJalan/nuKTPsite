@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import ArcadeSky from "./ArcadeSky";
+import LandingSection from "./LandingSection";
 import PixelWorld from "./PixelWorld";
 import {
   AcademicCapIcon,
@@ -58,9 +59,16 @@ function Pillars() {
   };
 
   return (
-    <div id="pillars" className="studio-pillars studio-section relative bg-slate-50 py-24 sm:py-32 overflow-hidden">
-      <ArcadeSky phase={2} />
-      <PixelWorld scene="observatory" />
+    <LandingSection
+      id="pillars"
+      className="studio-pillars studio-section relative bg-slate-50 py-24 sm:py-32 overflow-hidden"
+      scenery={
+        <>
+          <ArcadeSky phase={2} />
+          <PixelWorld scene="observatory" />
+        </>
+      }
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <motion.h2 
@@ -113,7 +121,7 @@ function Pillars() {
           </div>
         </div>
       </div>
-    </div>
+    </LandingSection>
   );
 }
 

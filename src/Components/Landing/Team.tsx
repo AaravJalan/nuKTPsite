@@ -1,15 +1,18 @@
 import { motion } from "framer-motion";
 import ArcadeSky from "./ArcadeSky";
+import LandingSection from "./LandingSection";
 import PixelWorld from "./PixelWorld";
 import AaravPic from "@images/Exec/aarav2026.jpg";
 import AndrewPic from "@images/Exec/andrew2026.jpg";
 import AnjanaPic from "@images/Exec/anjana2026.jpeg";
-import DanahPic from "@images/Exec/danah2026.png";
+import DanahPic from "@images/Exec/danah2026-320.webp";
+import DanahLarge from "@images/Exec/danah2026-640.webp";
 import FelixPic from "@images/Exec/felix2026.jpg";
 import JuliaPic from "@images/Exec/julia2026.jpeg";
 import MarcoPic from "@images/Exec/marco2026.jpg";
 import MaxPic from "@images/Exec/max2026.jpg";
-import NnamdiPic from "@images/Exec/nnamdi2026.jpeg";
+import NnamdiPic from "@images/Exec/nnamdi2026-320.webp";
+import NnamdiLarge from "@images/Exec/nnamdi2026-640.webp";
 import RaydenPic from "@images/Exec/rayden2026.jpg";
 import SophiaPic from "@images/Exec/sophia2026.jpeg";
 import TonfaiPic from "@images/Exec/tonfai2026.jpg";
@@ -21,14 +24,14 @@ const people = [
   { name: "Max Scharf", role: "VP of Programming", imageUrl: MaxPic, linkedin: "https://www.linkedin.com/in/max-scharf" },
   { name: "Aarav Jalan", role: "VP of Technology", imageUrl: AaravPic, linkedin: "https://www.linkedin.com/in/aaravjalan" },
   { name: "Felix Yang", role: "VP of Technology", imageUrl: FelixPic, linkedin: "https://www.linkedin.com/in/felix-yang-03282a272" },
-  { name: "Danah Ansari", role: "VP of Internal Affairs", imageUrl: DanahPic, linkedin: "https://www.linkedin.com/in/danah-ansari" },
+  { name: "Danah Ansari", role: "VP of Internal Affairs", imageUrl: DanahPic, largeImageUrl: DanahLarge, linkedin: "https://www.linkedin.com/in/danah-ansari" },
   { name: "Andrew Tieu", role: "VP of Recruitment", imageUrl: AndrewPic, linkedin: "https://www.linkedin.com/in/andrew-tieu-b772a1312" },
   { name: "Tonfai Nokhong", role: "VP of Marketing", imageUrl: TonfaiPic, linkedin: "https://www.linkedin.com/in/tonfai-nokhong" },
   { name: "Julia Zhao", role: "VP of Marketing", imageUrl: JuliaPic, linkedin: "https://www.linkedin.com/in/julia-zhao123" },
   { name: "Trevon Pyles", role: "VP of DEI", imageUrl: TrevonPic, linkedin: "https://www.linkedin.com/in/trevonpyles" },
   { name: "Sophia Myint", role: "VP of Pledge Experience", imageUrl: SophiaPic, linkedin: "https://www.linkedin.com/in/sophiamyint" },
   { name: "Marco Hartono", role: "VP of Member Experience", imageUrl: MarcoPic, linkedin: "https://www.linkedin.com/in/marco-hartono-756b34313/" },
-  { name: "Nnamdi Nwosu", role: "VP of Finance", imageUrl: NnamdiPic, linkedin: "https://linkedin.com/in/nnamdi-nwosu1" },
+  { name: "Nnamdi Nwosu", role: "VP of Finance", imageUrl: NnamdiPic, largeImageUrl: NnamdiLarge, linkedin: "https://linkedin.com/in/nnamdi-nwosu1" },
 ];
 
 function initials(name: string) {
@@ -41,25 +44,11 @@ function initials(name: string) {
 }
 
 function Team() {
-  const naturalSpring = {
-    type: "spring" as const,
-    stiffness: 150,
-    damping: 20,
-    mass: 0.8,
-  };
 
-  const renderPerson = (person: any, idx: number, rowIdx: number) => (
-    <motion.li
+  const renderPerson = (person: (typeof people)[number]) => (
+    <li
       key={person.name}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ ...naturalSpring, delay: (rowIdx * 0.1) + (idx * 0.05) }}
-      whileHover={{
-        y: -4,
-        transition: { type: "spring", stiffness: 300, damping: 25 }
-      }}
-      className="studio-person group"
+      className="studio-person group transition-transform duration-200 hover:-translate-y-1"
     >
       <a
         href={person.linkedin}
@@ -72,7 +61,9 @@ function Team() {
             <img
               className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
+              decoding="async"
               src={person.imageUrl}
+              srcSet={person.largeImageUrl ? `${person.imageUrl} 1x, ${person.largeImageUrl} 2x` : undefined}
               alt={person.name}
             />
           ) : (
@@ -95,13 +86,20 @@ function Team() {
           </p>
         </div>
       </a>
-    </motion.li>
+    </li>
   );
 
   return (
-    <div id="team" className="studio-team studio-section relative bg-slate-50 py-24 sm:py-32 overflow-hidden">
-      <ArcadeSky phase={1} />
-      <PixelWorld scene="forest" />
+    <LandingSection
+      id="team"
+      className="studio-team studio-section relative bg-slate-50 py-24 sm:py-32 overflow-hidden"
+      scenery={
+        <>
+          <ArcadeSky phase={1} />
+          <PixelWorld scene="forest" />
+        </>
+      }
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
 
         <div className="mx-auto max-w-2xl text-center mb-20">
@@ -119,9 +117,9 @@ function Team() {
           </p>
         </div>
 
-        <ul role="list" className="studio-team-grid">{people.map((person, index) => renderPerson(person, index, 0))}</ul>
+        <ul role="list" className="studio-team-grid">{people.map((person) => renderPerson(person))}</ul>
       </div>
-    </div>
+    </LandingSection>
   );
 }
 

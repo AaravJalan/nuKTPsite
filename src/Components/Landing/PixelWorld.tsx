@@ -195,7 +195,7 @@ export default function PixelWorld({ scene }: { scene: World }) {
   const forest = ["grove", "forest", "observatory", "campus"].includes(scene);
   return <>
     {scene !== "lake" && <div className="ascii-starfield" aria-hidden="true">
-      {Array.from({ length: 90 }, (_, i) => <span key={i} style={{
+      {Array.from({ length: 32 }, (_, i) => <span key={i} style={{
         left: `${(i * 37 + 7) % 97}%`,
         top: `${(i * 61 + 3) % 93}%`,
         animationDelay: `${-(i * 0.73 % 8)}s`,

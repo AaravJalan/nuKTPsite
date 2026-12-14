@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import LandingSection from "./LandingSection";
 import PixelWorld from "./PixelWorld";
 import PortalPic from "@images/Misc/Portal-current.png";
 
@@ -11,8 +12,11 @@ function PortalAdvertisement() {
   };
 
   return (
-    <div id="network" className="studio-network studio-section relative overflow-hidden bg-slate-50 pt-24 sm:pt-32">
-      <PixelWorld scene="terminal" />
+    <LandingSection
+      id="network"
+      className="studio-network studio-section relative overflow-hidden bg-slate-50 pt-24 sm:pt-32"
+      scenery={<PixelWorld scene="terminal" />}
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <motion.h2
@@ -64,7 +68,7 @@ function PortalAdvertisement() {
           </motion.div>
         </div>
       </div>
-    </div>
+    </LandingSection>
   );
 }
 

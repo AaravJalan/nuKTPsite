@@ -5,32 +5,42 @@ import { landingNavigation as navigation } from "./navigation";
 
 export default function Hero(props: { maintenance: boolean }) {
   const [activeSection, setActiveSection] = useState("");
+  const header = useRef<HTMLElement>(null);
   const sectionLinks = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let frame = 0;
+    const bar = header.current;
+    if (!bar) return;
+    const sections = navigation.map(item => document.getElementById(item.href.slice(1)));
+    let stops: number[] = [];
+    let active = -1;
     const update = () => {
-      const header = document.querySelector(".studio-header");
-      const threshold = (header?.getBoundingClientRect().height ?? 88) + 160;
-      let current = "";
-      for (const item of navigation) {
-        const section = document.getElementById(item.href.slice(1));
-        if (section && section.getBoundingClientRect().top <= threshold)
-          current = item.href;
-      }
-      setActiveSection(current);
-      frame = 0;
+      // Ignore small trackpad reversals around a section boundary.
+      const y = window.scrollY;
+      let next = active;
+      while (next + 1 < stops.length && y >= stops[next + 1]) next++;
+      while (next >= 0 && y < stops[next] - 12) next--;
+      if (active === next) return;
+      active = next;
+      setActiveSection(navigation[active]?.href ?? "");
     };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+    const measure = () => {
+      const threshold = bar.offsetHeight + 160;
+      stops = sections.map(section => section
+        ? section.getBoundingClientRect().top + window.scrollY - threshold
+        : Infinity);
+      update();
     };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    // Only read layout when the header, hero or section sizes change.
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    document.querySelectorAll(".ktp-landing .studio-hero, .ktp-landing .studio-section")
+      .forEach(element => observer.observe(element));
+    measure();
+    window.addEventListener("scroll", update, { passive: true });
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
     };
   }, []);
 
@@ -46,7 +56,9 @@ export default function Hero(props: { maintenance: boolean }) {
             - container.getBoundingClientRect().left
             - (container.clientWidth - active.offsetWidth) / 2
           : 0,
-        behavior: "auto",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
       });
     }
   }, [activeSection]);
@@ -70,8 +82,8 @@ export default function Hero(props: { maintenance: boolean }) {
   };
   const portalHref = props.maintenance ? "/maintenance" : "/signup";
   return (
-    <section className="studio-hero ascii-hero" id="top">
-      <header className="studio-header">
+    <>
+      <header ref={header} className="studio-header">
         <nav className="studio-nav" aria-label="Global">
           <a href="#top" className="studio-logo">
             <span className="sr-only">KTPNU</span>
@@ -96,9 +108,11 @@ export default function Hero(props: { maintenance: boolean }) {
           </a>
         </nav>
       </header>
-      <div className="ascii-opening">
-        <iframe title="Kappa Theta Pi winter rush countdown" src={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/ascii-preview/index.html?scene=space`} />
-      </div>
-    </section>
+      <section className="studio-hero ascii-hero">
+        <div className="ascii-opening">
+          <iframe title="Kappa Theta Pi winter rush countdown" src={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/ascii-preview/index.html?scene=space`} />
+        </div>
+      </section>
+    </>
   );
 }
