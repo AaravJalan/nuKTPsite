@@ -249,6 +249,22 @@ body:has(.ktp-portal) {
 .ktp-portal .rbc-toolbar-label { color: var(--portal-ink); font-family: var(--font-sans); }
 .ktp-portal .rbc-event.rbc-selected { background: var(--portal-purple) !important; }
 .portal-auth { min-height: 100vh; background: radial-gradient(ellipse at top right, #e0d0f280, transparent 65%), var(--portal-paper); }
+.portal-auth.member-sign-in {
+  min-height: 100dvh;
+  background: var(--portal-plum);
+  color: #d3c6e4;
+  color-scheme: dark;
+}
+.member-sign-in-panel {
+  background: radial-gradient(ellipse at 20% 0%, #65409544, transparent 55%);
+}
+.ktp-portal.portal-auth.member-sign-in .member-sign-in-panel h1 {
+  color: inherit;
+  font-size: clamp(1.625rem, 7.5vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.ktp-portal.member-sign-in button:hover { background: #654095; }
 .portal-mobile-backdrop { background: #160e27a8; backdrop-filter: blur(5px); }
 .portal-sidebar-mobile { display: flex; width: min(240px, 85vw); height: 100%; }
 .portal-close-sidebar { color: #d8c4ff; padding: 8px; }
