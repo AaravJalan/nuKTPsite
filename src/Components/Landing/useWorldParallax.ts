@@ -1,31 +1,37 @@
-import { useEffect } from "react";
+import { useEffect, type RefObject } from "react";
+import { useReducedMotion } from "framer-motion";
 
-/** Only visible landscapes update, and only when the visitor scrolls. */
-export default function useWorldParallax(paused: boolean) {
+/** Tall sections can be visible long before their bottom landscapes appear. */
+export default function useWorldParallax(section: RefObject<HTMLElement | null>, active: boolean) {
+  const reducedMotion = useReducedMotion();
+
   useEffect(() => {
-    if (paused) return;
-    const landscapes = document.querySelectorAll<SVGSVGElement>(".pixel-world");
+    if (!active || reducedMotion || !section.current) return;
+    const landscapes = section.current.querySelectorAll<SVGSVGElement>(".pixel-world");
     const visible = new Set<SVGSVGElement>();
     let frame = 0;
     const update = () => {
-      visible.forEach((scene) => {
-        const bounds = scene.getBoundingClientRect();
-        const offset = Math.max(-28, Math.min(28, (window.innerHeight / 2 - bounds.top - bounds.height / 2) * .035));
-        scene.style.setProperty("--world-drift", `${offset}px`);
-      });
       frame = 0;
+      const offsets = Array.from(visible, scene => {
+        const bounds = scene.getBoundingClientRect();
+        const drift = (window.innerHeight / 2 - bounds.top - bounds.height / 2) * .035;
+        return { scene, offset: Math.max(-28, Math.min(28, drift)) };
+      });
+      offsets.forEach(({ scene, offset }) => scene.style.setProperty("--world-drift", `${offset}px`));
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
+    const schedule = () => {
+      if (visible.size && !frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
         const scene = entry.target as SVGSVGElement;
         if (entry.isIntersecting) visible.add(scene);
         else visible.delete(scene);
         scene.dataset["worldActive"] = String(entry.isIntersecting);
-      });
+      }
       schedule();
     }, { rootMargin: "160px" });
-    landscapes.forEach((scene) => observer.observe(scene));
+    landscapes.forEach(scene => observer.observe(scene));
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
@@ -33,10 +39,10 @@ export default function useWorldParallax(paused: boolean) {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      landscapes.forEach((scene) => {
+      landscapes.forEach(scene => {
         scene.style.removeProperty("--world-drift");
         delete scene.dataset["worldActive"];
       });
     };
-  }, [paused]);
+  }, [section, active, reducedMotion]);
 }

@@ -1,6 +1,12 @@
+import { useRef } from "react";
+import { useInView } from "framer-motion";
+import LandingSection from "./LandingSection";
 import PixelWorld from "./PixelWorld";
 
-const logoModules = import.meta.glob("@/Assets/Vectors/*.{svg,png}", { eager: true, import: "default" }) as Record<string, string>;
+// Keep even the small SVGs out of the initial JavaScript bundle.
+const logoModules = import.meta.glob<string>("@/Assets/Vectors/*.{svg,png}", {
+  eager: true, import: "default", query: "?no-inline",
+});
 const allLogos: Record<string, string> = Object.fromEntries(
   Object.entries(logoModules).map(([filePath, url]) => [
     filePath.split("/").pop()!.replace(/\.(svg|png)$/i, "").toLowerCase(),
@@ -68,9 +74,16 @@ const companies: Record<string, { name: string; website: string }> = {
 };
 
 export default function LogoCloud() {
+  const marquee = useRef<HTMLDivElement>(null);
+  const visible = useInView(marquee, { margin: "-1px 0px" });
+
   return (
-    <section id="logocloud" className="studio-companies studio-section" aria-labelledby="companies-heading">
-      <PixelWorld scene="city" />
+    <LandingSection
+      id="logocloud"
+      className="studio-companies studio-section"
+      aria-labelledby="companies-heading"
+      scenery={<PixelWorld scene="city" />}
+    >
       <div className="studio-container">
         <div className="studio-companies-heading">
           <div>
@@ -79,7 +92,7 @@ export default function LogoCloud() {
           </div>
         </div>
       </div>
-      <div className="arcade-logo-marquee" onFocusCapture={(event) => {
+      <div ref={marquee} className="arcade-logo-marquee" data-active={visible} onFocusCapture={(event) => {
         const link = event.target as HTMLElement;
         if (link.matches(":focus-visible")) requestAnimationFrame(() => link.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" }));
       }}>
@@ -94,7 +107,7 @@ export default function LogoCloud() {
                     return (
                       <li key={companyKey}>
                         <a className="studio-company" href={company.website} target="_blank" rel="noopener noreferrer" tabIndex={duplicate ? -1 : 0} aria-label={`${company.name} website (opens in a new tab)`}>
-                          {src ? <img src={src} alt={duplicate ? "" : company.name} /> : <span>{company.name}</span>}
+                          {src ? <img src={src} alt={duplicate ? "" : company.name} loading="lazy" decoding="async" /> : <span>{company.name}</span>}
                         </a>
                       </li>
                     );
@@ -105,6 +118,6 @@ export default function LogoCloud() {
           </div>
         ))}
       </div>
-    </section>
+    </LandingSection>
   );
 }

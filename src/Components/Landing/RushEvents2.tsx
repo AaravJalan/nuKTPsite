@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import LandingSection from "./LandingSection";
 import PixelWorld from "./PixelWorld";
 
 const timeline = [
@@ -43,8 +44,11 @@ export default function RushEvents2() {
   };
 
   return (
-    <div id="rushevents2" className="studio-rush studio-section relative bg-slate-50 py-24 sm:py-32 overflow-hidden">
-      <PixelWorld scene="stadium" />
+    <LandingSection
+      id="rushevents2"
+      className="studio-rush studio-section relative bg-slate-50 py-24 sm:py-32 overflow-hidden"
+      scenery={<PixelWorld scene="stadium" />}
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center mb-16 sm:mb-20">
           <motion.h2 
@@ -100,6 +104,6 @@ export default function RushEvents2() {
           ))}
         </div>
       </div>
-    </div>
+    </LandingSection>
   );
 }

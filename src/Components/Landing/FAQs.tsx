@@ -1,4 +1,5 @@
 import ArcadeSky from "./ArcadeSky";
+import LandingSection from "./LandingSection";
 import PixelWorld from "./PixelWorld";
 
 const faqs: { question: string; answer: string }[] = [
@@ -32,9 +33,16 @@ function FAQElement(faq: { question: string; answer: string }) {
 
 function FAQs() {
   return (
-    <div id="faq" className="studio-faq studio-section arcade-sky-section">
-      <ArcadeSky phase={3} />
-      <PixelWorld scene="cavern" />
+    <LandingSection
+      id="faq"
+      className="studio-faq studio-section arcade-sky-section"
+      scenery={
+        <>
+          <ArcadeSky phase={3} />
+          <PixelWorld scene="cavern" />
+        </>
+      }
+    >
       <div className="bg-indigo-800">
         <div className="mx-auto max-w-7xl py-16 px-4 sm:py-20 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight text-white">
@@ -53,7 +61,7 @@ function FAQs() {
           </div>
         </div>
       </div>
-    </div>
+    </LandingSection>
   );
 }
 

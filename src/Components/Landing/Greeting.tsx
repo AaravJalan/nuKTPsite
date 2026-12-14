@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import LandingSection from "./LandingSection";
 import PixelWorld from "./PixelWorld";
 import ArcadeSky from "./ArcadeSky";
-// @ts-ignore
-import NnamdiPic from "@images/Exec/nnamdi_greeting.jpeg";
+import greetingSmall from "@images/Exec/nnamdi_greeting-900.webp";
+import greetingMedium from "@images/Exec/nnamdi_greeting-1350.webp";
+import greetingLarge from "@images/Exec/nnamdi_greeting-1800.webp";
 
 interface AnimatedNumberProps {
   value: string;
@@ -68,10 +70,17 @@ function Greeting() {
   };
 
   return (
-    <div id="greeting" className="studio-greeting studio-section relative bg-slate-50 py-24 sm:py-32">
-      <PixelWorld scene="lake" />
-      <PixelWorld scene="campus" />
-      <ArcadeSky />
+    <LandingSection
+      id="greeting"
+      className="studio-greeting studio-section relative bg-slate-50 py-24 sm:py-32"
+      scenery={
+        <>
+          <PixelWorld scene="lake" />
+          <PixelWorld scene="campus" />
+          <ArcadeSky />
+        </>
+      }
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto grid max-w-2xl grid-cols-1 gap-x-16 gap-y-16 lg:mx-0 lg:min-w-full lg:max-w-none lg:flex-none lg:grid-cols-2 lg:items-center">
 
@@ -90,9 +99,12 @@ function Greeting() {
               }}
               className="group relative overflow-hidden rounded-3xl bg-gray-900 shadow-2xl transition-shadow duration-500 ring-1 ring-slate-200 hover:ring-blue-200"
             >
+              {/* Size for the full 3:2 photo behind the portrait crop. */}
               <img
                 className="h-[450px] w-full object-cover sm:h-[600px] transition-transform duration-700 group-hover:scale-105"
-                src={NnamdiPic}
+                src={greetingSmall}
+                srcSet={`${greetingSmall} 900w, ${greetingMedium} 1350w, ${greetingLarge} 1800w`}
+                sizes="(max-width: 640px) 160vw, (max-width: 1023px) 960px, 810px"
                 alt="Nnamdi Nwosu"
                 loading="lazy"
                 decoding="async"
@@ -151,7 +163,7 @@ function Greeting() {
 
         </div>
       </div>
-    </div>
+    </LandingSection>
   );
 }
 

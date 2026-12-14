@@ -1,9 +1,7 @@
 .ktp-landing { background: #211235; }
 .ktp-landing .studio-header {
-  background: #160e27ed;
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid #a18aba60;
-  box-shadow: 0 8px 28px #160e2733;
+  /* Keep moving scenery and the canvas out of the fixed header's paint. */
+  background: #160e27;
 }
 .ktp-landing .studio-portal { border-color: #a18aba80; background: #4e2a842b; }
 .ktp-landing a:not(.arcade-skip-link):is(:hover, :focus-visible),
@@ -91,7 +89,10 @@
 .ktp-landing .crew-focus-light { animation: world-starlight 4s steps(4, end) infinite alternate; }
 .ktp-landing .world-beam { transition: opacity .5s; }
 .ktp-landing .studio-pillars:has(.group:hover) .world-beam { opacity: .12; }
-.ktp-landing .pixel-world[data-world-active="false"] * { animation-play-state: paused; }
+.ktp-landing .pixel-world:not([data-world-active="true"]) *,
+.ktp-landing .arcade-logo-marquee[data-active="false"] .arcade-logo-belt,
+.ktp-landing .studio-section[data-section-active="false"]::before,
+.ktp-landing .studio-section[data-section-active="false"] :is(.ascii-starfield, .ascii-starfield *, .arcade-flight, .arcade-flight *) { animation-play-state: paused; }
 @keyframes world-starlight { to { opacity: .45; } }
 @keyframes world-clouds { to { transform: translateX(56px); } }
 @keyframes world-ripples { to { transform: translateX(20px); opacity: .18; } }
