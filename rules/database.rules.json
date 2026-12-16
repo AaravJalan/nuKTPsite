@@ -12,6 +12,15 @@
         "major": {
           ".write": "$user_id === auth.uid || root.child('users').child(auth.uid).child('admin').val() === true"
         },
+        "majors": {
+          ".write": "$user_id === auth.uid || root.child('users').child(auth.uid).child('admin').val() === true"
+        },
+        "minor": {
+          ".write": "$user_id === auth.uid || root.child('users').child(auth.uid).child('admin').val() === true"
+        },
+        "minors": {
+          ".write": "$user_id === auth.uid || root.child('users').child(auth.uid).child('admin').val() === true"
+        },
         "$child": {
           ".write": "$user_id === auth.uid && $child != 'admin'"
         }
@@ -29,6 +38,15 @@
           ".write": "$user_id === auth.uid || root.child('users').child(auth.uid).child('admin').val() === true"
         },
         "major": {
+          ".write": "$user_id === auth.uid || root.child('users').child(auth.uid).child('admin').val() === true"
+        },
+        "majors": {
+          ".write": "$user_id === auth.uid || root.child('users').child(auth.uid).child('admin').val() === true"
+        },
+        "minor": {
+          ".write": "$user_id === auth.uid || root.child('users').child(auth.uid).child('admin').val() === true"
+        },
+        "minors": {
           ".write": "$user_id === auth.uid || root.child('users').child(auth.uid).child('admin').val() === true"
         },
         "pledge_tracker": {

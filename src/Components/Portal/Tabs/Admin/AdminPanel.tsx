@@ -10,6 +10,14 @@ import { ref, set, get, child, update, remove } from "../../../../localPortal/da
 import { resolveMemberRole } from "../../../../localPortal/memberRoles.mjs";
 import Swal from "sweetalert2";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
+import AcademicSelector from "../../Auth/AcademicSelector";
+import "./AdminPanel.css";
+import {
+  AcademicCatalogues,
+  initialAcademicSelection,
+  loadAcademicCatalogues,
+  validAcademicSelection,
+} from "../../Auth/academicCatalogue";
 
 const validateEmail = (email: string) => {
   return String(email)
@@ -69,9 +77,14 @@ interface AdminPanelState {
   adminSavingByUid: {[uid: string]: boolean};
   selectedProfileUid: string;
   editYear: string;
-  editMajor: string;
+  editMajors: string[];
+  editMajorQuery: string;
+  editMinors: string[];
+  editMinorQuery: string;
   editStandingViewable: boolean | null;
   editLoading: boolean;
+  catalogues: AcademicCatalogues | null;
+  catalogueError: boolean;
   eventName: string;
   eventDate: string;
   eventType: string;
@@ -93,6 +106,15 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
   eventNameInput:RefObject<HTMLInputElement | null>;
   eventDateInput:RefObject<HTMLInputElement | null>;
   eventDescInput:RefObject<HTMLTextAreaElement | null>;
+  mounted = false;
+  latestAcademicLoadUid = "";
+  loadedAcademicProfile: {
+    uid: string;
+    majors: unknown;
+    major: unknown;
+    minors: unknown;
+    minor: unknown;
+  } | null = null;
   constructor(props:{firebase:any,database:any}) {
     super(props);
     this.state = {
@@ -103,9 +125,14 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
       adminSavingByUid: {},
       selectedProfileUid: "",
       editYear: "",
-      editMajor: "",
+      editMajors: [],
+      editMajorQuery: "",
+      editMinors: [],
+      editMinorQuery: "",
       editStandingViewable: null,
       editLoading: false,
+      catalogues: null,
+      catalogueError: false,
       eventName: "",
       eventDate: "",
       eventType: "Social",
@@ -127,6 +154,7 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
     this.updateUserAdminAccess = this.updateUserAdminAccess.bind(this);
     this.loadUserAcademicInfo = this.loadUserAcademicInfo.bind(this);
     this.updateUserAcademicInfo = this.updateUserAcademicInfo.bind(this);
+    this.loadAcademics = this.loadAcademics.bind(this);
     this.addCalendarEvent = this.addCalendarEvent.bind(this);
     this.loadCalendarEvents = this.loadCalendarEvents.bind(this);
     this.deleteCalendarEvent = this.deleteCalendarEvent.bind(this);
@@ -325,9 +353,53 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
       });
   }
 
+  loadAcademics() {
+    this.setState({ catalogueError: false });
+    loadAcademicCatalogues()
+      .then((catalogues) => {
+        if (!this.mounted) return;
+        const profile = this.loadedAcademicProfile;
+        if (profile && profile.uid === this.state.selectedProfileUid) {
+          const majorSelection = initialAcademicSelection(
+            profile.majors,
+            profile.major,
+            catalogues.majors
+          );
+          const minorSelection = initialAcademicSelection(
+            profile.minors,
+            profile.minor,
+            catalogues.minors
+          );
+          this.setState({
+            catalogues,
+            editMajors: majorSelection.selected,
+            editMajorQuery: majorSelection.query,
+            editMinors: minorSelection.selected,
+            editMinorQuery: minorSelection.query,
+          });
+        } else {
+          this.setState({ catalogues });
+        }
+      })
+      .catch(() => {
+        if (this.mounted) {
+          this.setState({ catalogueError: true });
+        }
+      });
+  }
+
   async loadUserAcademicInfo(uid: string) {
+    this.latestAcademicLoadUid = uid;
     if (!uid) {
-      this.setState({ editYear: "", editMajor: "", editStandingViewable: null });
+      this.loadedAcademicProfile = null;
+      this.setState({
+        editYear: "",
+        editMajors: [],
+        editMajorQuery: "",
+        editMinors: [],
+        editMinorQuery: "",
+        editStandingViewable: null,
+      });
       return;
     }
 
@@ -335,35 +407,96 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
     try {
       const dbRef = ref(this.props.database);
       const snapshot = await get(child(dbRef, `users/${uid}`));
+      if (!this.mounted || this.latestAcademicLoadUid !== uid) {
+        return;
+      }
       if (!snapshot.exists()) {
+        this.loadedAcademicProfile = null;
         Swal.fire({
           icon: "error",
           title: "User not found",
           text: "Could not load academic info for this member."
         });
-        this.setState({ editLoading: false });
+        this.setState({
+          editYear: "",
+          editMajors: [],
+          editMajorQuery: "",
+          editMinors: [],
+          editMinorQuery: "",
+          editStandingViewable: null,
+          editLoading: false,
+        });
         return;
       }
 
       const userData = snapshot.val() || {};
+      this.loadedAcademicProfile = {
+        uid,
+        majors: userData.majors,
+        major: userData.major,
+        minors: userData.minors,
+        minor: userData.minor,
+      };
+      const filterStrings = (raw: unknown) =>
+        Array.isArray(raw)
+          ? raw.filter((v: unknown): v is string => typeof v === "string")
+          : [];
+      const majorSelection = this.state.catalogues
+        ? initialAcademicSelection(
+            userData.majors,
+            userData.major,
+            this.state.catalogues.majors
+          )
+        : { selected: filterStrings(userData.majors), query: "" };
+      const minorSelection = this.state.catalogues
+        ? initialAcademicSelection(
+            userData.minors,
+            userData.minor,
+            this.state.catalogues.minors
+          )
+        : { selected: filterStrings(userData.minors), query: "" };
       this.setState({
         editYear: userData.year || "",
-        editMajor: userData.major || "",
+        editMajors: majorSelection.selected,
+        editMajorQuery: majorSelection.query,
+        editMinors: minorSelection.selected,
+        editMinorQuery: minorSelection.query,
         editStandingViewable: !!userData.standing_viewable,
-        editLoading: false
+        editLoading: false,
       });
     } catch (error) {
+      if (!this.mounted || this.latestAcademicLoadUid !== uid) {
+        return;
+      }
+      this.loadedAcademicProfile = null;
       Swal.fire({
         icon: "error",
         title: "Failed to load",
-        text: "Could not load year/major for this member."
+        text: "Could not load academic info for this member."
       });
-      this.setState({ editLoading: false });
+      this.setState({
+        editYear: "",
+        editMajors: [],
+        editMajorQuery: "",
+        editMinors: [],
+        editMinorQuery: "",
+        editStandingViewable: null,
+        editLoading: false,
+      });
     }
   }
 
   async updateUserAcademicInfo() {
-    const { selectedProfileUid, editYear, editMajor, editStandingViewable } = this.state;
+    const {
+      selectedProfileUid,
+      editYear,
+      editMajors,
+      editMajorQuery,
+      editMinors,
+      editMinorQuery,
+      editStandingViewable,
+      catalogues,
+    } = this.state;
     if (!selectedProfileUid) {
       Swal.fire({
         icon: "error",
@@ -373,19 +506,57 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
       return;
     }
 
-    if (!editYear.trim() && !editMajor.trim()) {
+    if (!catalogues) {
+      Swal.fire({
+        icon: "error",
+        title: "Academic options unavailable",
+        text: "Academic catalog is still loading or failed to load. Please try again."
+      });
+      return;
+    }
+
+    if (editMajorQuery.trim()) {
+      Swal.fire({
+        icon: "error",
+        title: "Select a listed major",
+        text: "Choose a major from the dropdown, or clear the search text."
+      });
+      return;
+    }
+
+    if (editMinorQuery.trim()) {
+      Swal.fire({
+        icon: "error",
+        title: "Select a listed minor",
+        text: "Choose a minor from the dropdown, or clear the search text."
+      });
+      return;
+    }
+
+    const yearValue = editYear.trim();
+    if (!yearValue && editMajors.length === 0 && editMinors.length === 0) {
       Swal.fire({
         icon: "error",
         title: "Missing info",
-        text: "Enter a year or major to update."
+        text: "Enter a class standing or select at least one major or minor to update."
+      });
+      return;
+    }
+
+    if (
+      !validAcademicSelection(editMajors, catalogues.majors, false) ||
+      !validAcademicSelection(editMinors, catalogues.minors, false)
+    ) {
+      Swal.fire({
+        icon: "error",
+        title: "Invalid academic selection",
+        text: "Select majors and minors from the listed options."
       });
       return;
     }
 
     this.setState({ editLoading: true });
     try {
-      const yearValue = editYear.trim();
-      const majorValue = editMajor.trim();
       let standingViewable = editStandingViewable;
 
       if (standingViewable === null) {
@@ -395,31 +566,49 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
       }
 
       const publicYear = standingViewable ? yearValue : "";
+      const majorsValue = [...editMajors];
+      const minorsValue = [...editMinors];
 
       await Promise.all([
         update(ref(this.props.database, `users/${selectedProfileUid}`), {
           year: yearValue,
-          major: majorValue
+          majors: majorsValue,
+          major: null,
+          minors: minorsValue,
+          minor: null,
         }),
         update(ref(this.props.database, `public_users/${selectedProfileUid}`), {
           year: publicYear,
-          major: majorValue
-        })
+          majors: majorsValue,
+          major: null,
+          minors: minorsValue,
+          minor: null,
+        }),
       ]);
+
+      this.loadedAcademicProfile = {
+        uid: selectedProfileUid,
+        majors: majorsValue,
+        major: null,
+        minors: minorsValue,
+        minor: null,
+      };
 
       Swal.fire({
         icon: "success",
         title: "Updated",
-        text: "Year/major updated successfully."
+        text: "Academic info updated successfully."
       });
     } catch (error:any) {
       Swal.fire({
         icon: "error",
         title: "Update failed",
-        text: error.message || "Could not update year/major."
+        text: error.message || "Could not update academic info."
       });
     } finally {
-      this.setState({ editLoading: false });
+      if (this.mounted) {
+        this.setState({ editLoading: false });
+      }
     }
   }
 
@@ -1061,35 +1250,35 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
           <div className="bg-gradient-to-r from-blue-50 to-transparent border border-blue-100 shadow sm:rounded-lg">
             <div className="px-4 py-5 sm:p-6">
               <h3 className="text-lg font-semibold leading-6 text-blue-900">
-                Update Year/Major
+                Update Year / Major / Minor
               </h3>
               <div className="mt-2 max-w-xl text-sm text-gray-600">
-                <p>Fix a member's class standing or major. Year visibility respects their profile settings.</p>
+                <p>Fix a member's class standing, major, or minor. Year visibility respects their profile settings.</p>
               </div>
 
               <div className="mt-5 space-y-4">
-                <div>
-                  <label htmlFor="academic-member" className="block text-sm font-medium text-gray-700">
-                    Select Member
-                  </label>
-                  <select
-                    id="academic-member"
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-                    value={this.state.selectedProfileUid}
-                    onChange={(e) => {
-                      const uid = e.target.value;
-                      this.setState({ selectedProfileUid: uid });
-                      this.loadUserAcademicInfo(uid);
-                    }}
-                  >
-                    <option value="">Select member</option>
-                    {this.state.users.map((user) => (
-                      <option key={user.uid} value={user.uid}>{user.name}</option>
-                    ))}
-                  </select>
-                </div>
-
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="academic-member" className="block text-sm font-medium text-gray-700">
+                      Select Member
+                    </label>
+                    <select
+                      id="academic-member"
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                      value={this.state.selectedProfileUid}
+                      onChange={(e) => {
+                        const uid = e.target.value;
+                        this.setState({ selectedProfileUid: uid });
+                        this.loadUserAcademicInfo(uid);
+                      }}
+                    >
+                      <option value="">Select member</option>
+                      {this.state.users.map((user) => (
+                        <option key={user.uid} value={user.uid}>{user.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
                   <div>
                     <label htmlFor="academic-year" className="block text-sm font-medium text-gray-700">
                       Class Standing
@@ -1104,19 +1293,44 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
                       disabled={this.state.editLoading}
                     />
                   </div>
-                  <div>
-                    <label htmlFor="academic-major" className="block text-sm font-medium text-gray-700">
-                      Major
-                    </label>
-                    <input
-                      id="academic-major"
-                      type="text"
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-                      placeholder="e.g., Computer Science"
-                      value={this.state.editMajor}
-                      onChange={(e) => this.setState({ editMajor: e.target.value })}
-                      disabled={this.state.editLoading}
+                </div>
+
+                <div className="space-y-4">
+                  <div className="admin-academic-selector">
+                    <AcademicSelector
+                      id="major"
+                      label="Major(s)"
+                      options={this.state.catalogues?.majors || []}
+                      disabled={!this.state.catalogues || this.state.editLoading}
+                      selected={this.state.editMajors}
+                      query={this.state.editMajorQuery}
+                      onQueryChange={(editMajorQuery) => this.setState({ editMajorQuery })}
+                      onChange={(editMajors) => this.setState({ editMajors })}
                     />
+                  </div>
+                  <div className="admin-academic-selector">
+                    <AcademicSelector
+                      id="minor"
+                      label="Minor(s)"
+                      options={this.state.catalogues?.minors || []}
+                      disabled={!this.state.catalogues || this.state.editLoading}
+                      selected={this.state.editMinors}
+                      query={this.state.editMinorQuery}
+                      onQueryChange={(editMinorQuery) => this.setState({ editMinorQuery })}
+                      onChange={(editMinors) => this.setState({ editMinors })}
+                    />
+                    {this.state.catalogueError && (
+                      <p className="mt-2 text-xs text-red-600" role="alert">
+                        Could not load major/minor options.{" "}
+                        <button
+                          type="button"
+                          onClick={this.loadAcademics}
+                          className="underline font-medium"
+                        >
+                          Try again
+                        </button>
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -1372,7 +1586,13 @@ class AdminPanel extends React.Component<{firebase:any,database:any}, AdminPanel
     );
   }
   componentDidMount() {
+    this.mounted = true;
     this.loadUsers();
+    this.loadAcademics();
+  }
+
+  componentWillUnmount() {
+    this.mounted = false;
   }
 }
 
