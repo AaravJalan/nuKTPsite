@@ -1,0 +1,25 @@
+.ktp-portal .admin-academic-selector .academic-selector {
+  gap: 0.25rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+.ktp-portal .admin-academic-selector .academic-selector > label {
+  color: #493e56;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.ktp-portal .admin-academic-selector .academic-selector > input {
+  padding: 0.5rem 0.75rem;
+  border-color: var(--portal-line);
+  background-color: #fdfbff;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.ktp-portal .admin-academic-selector .academic-chip {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}

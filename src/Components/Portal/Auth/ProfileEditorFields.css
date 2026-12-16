@@ -32,9 +32,11 @@
 .ktp-portal .profile-edit input:disabled { background: #ece7f2; color: #887c95; }
 .ktp-portal .profile-edit :is(input, textarea)::placeholder { color: #9b8ea7; }
 .ktp-portal .profile-edit .academic-selector { font: inherit; }
+.ktp-portal .profile-edit .academic-selector > label { margin-bottom: 0; }
+.ktp-portal .profile-edit .academic-selector > input { width: auto; min-width: min(180px, 100%); }
 .profile-edit .academic-selected:empty { display: none; }
 .ktp-portal .profile-edit .academic-selected { gap: 7px; }
-.ktp-portal .profile-edit .academic-chip { background: #e8def3; border: 1px solid #d8c7e8; color: #4b2c70; font-size: 13px; margin-bottom: 9px; padding: 5px 9px; border-radius: 5px; }
+.ktp-portal .profile-edit .academic-chip { background: #e8def3; border: 1px solid #d8c7e8; color: #4b2c70; font-size: 13px; margin-bottom: 0; padding: 5px 9px; border-radius: 5px; }
 .ktp-portal .profile-edit .academic-chip button { color: #694b84; }
 .ktp-portal .profile-edit .academic-options { background: #fff; border-color: #c6b8d7; border-radius: 6px; }
 .ktp-portal .profile-edit-note { margin: 6px 0 0; color: #82738f; font-size: 12px; line-height: 1.5; }
