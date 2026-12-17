@@ -3,7 +3,7 @@ import ArcadeSky from "./ArcadeSky";
 import LandingSection from "./LandingSection";
 import PixelWorld from "./PixelWorld";
 import AaravPic from "@images/Exec/aarav2026.jpg";
-import AndrewPic from "@images/Exec/andrew2026.jpg";
+import AndrewPic from "@images/Exec/andrew2026.jpeg";
 import AnjanaPic from "@images/Exec/anjana2026.jpeg";
 import DanahPic from "@images/Exec/danah2026-320.webp";
 import DanahLarge from "@images/Exec/danah2026-640.webp";
