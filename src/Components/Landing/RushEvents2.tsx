@@ -6,32 +6,32 @@ const timeline = [
   {
     name: "Networking Night",
     description: "Engage in a memorable evening where KTP members forge lasting connections in the tech world.",
-    date: "Day 1",
-    dateTime: "2026-01-12",
+    date: "Day 1: January 11",
+    dateTime: "2027-01-11",
   },
   {
     name: "Coffee Chats",
     description: "Get to know our members over coffee, share your interests, and ask about their KTP experience.",
-    date: "Day 2",
-    dateTime: "2026-01-13",
+    date: "Day 2: January 12",
+    dateTime: "2027-01-12",
   },
   {
     name: "Social Night",
     description: "Meet members, make new friends, and spend a relaxed evening getting to know the KTP community.",
-    date: "Day 3",
-    dateTime: "2026-01-14",
+    date: "Day 3: January 13",
+    dateTime: "2027-01-13",
   },
   {
     name: "Group Interviews",
     description: "Showcase your skills and team dynamics in our collaborative group interviews for prospective members.",
-    date: "Day 4",
-    dateTime: "2026-01-15",
+    date: "Day 4: January 14",
+    dateTime: "2027-01-14",
   },
   {
     name: "Individual Interviews",
     description: "Engage in a focused one-on-one session to explore your potential and alignment with KTP's vision.",
-    date: "Day 5",
-    dateTime: "2026-01-16",
+    date: "Day 5: January 15",
+    dateTime: "2027-01-15",
   },
 ];
 
@@ -60,7 +60,16 @@ export default function RushEvents2() {
             <span className="bg-gradient-to-r from-blue-700 to-indigo-500 bg-clip-text text-transparent">Rush Week!</span>
           </motion.h2>
           <p className="mt-6 text-lg leading-8 text-slate-600">
-            We're excited to meet you! Apply when applications open.
+            We're excited to meet you! Apply by January 11th to join us for{" "}
+            <a
+              href="https://rush.ktpnu.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold underline underline-offset-4 text-[#f6f1fc]"
+            >
+              Winter Rush 2027
+            </a>
+            .
           </p>
         </div>
 
