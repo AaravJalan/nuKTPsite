@@ -60,7 +60,7 @@ export default function RushEvents2() {
             <span className="bg-gradient-to-r from-blue-700 to-indigo-500 bg-clip-text text-transparent">Rush Week!</span>
           </motion.h2>
           <p className="mt-6 text-lg leading-8 text-slate-600">
-            We're excited to meet you! Apply by January 11th to join us for{" "}
+            We're excited to meet you! Applications for{" "}
             <a
               href="https://rush.ktpnu.com"
               target="_blank"
@@ -68,8 +68,8 @@ export default function RushEvents2() {
               className="font-bold underline underline-offset-4 text-[#f6f1fc]"
             >
               Winter Rush 2027
-            </a>
-            .
+            </a>{" "}
+            are now open.
           </p>
         </div>
 
