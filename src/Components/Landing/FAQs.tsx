@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import ArcadeSky from "./ArcadeSky";
 import LandingSection from "./LandingSection";
 import PixelWorld from "./PixelWorld";
 
-const faqs: { question: string; answer: string }[] = [
+const faqs: { question: string; answer: ReactNode }[] = [
   {
     question: "What if I have no previous tech experience?",
     answer:
@@ -18,9 +19,57 @@ const faqs: { question: string; answer: string }[] = [
     answer:
       "Kappa Theta Pi's members come from many tech-related majors, including Computer Science, Economics, MatSci, Industrial Engienering, Biomedical Engineering, Computer Engineering, and more. We welcome all who are passionate about tech, regardless of major.",
   },
+  {
+    question: "How often do you recruit?",
+    answer: "We typically hold two recruitment cycles each year: one in winter and one in spring.",
+  },
+  {
+    question: "How do I apply, and what does the process look like?",
+    answer: (
+      <>
+        Apply through our rush portal at{" "}
+        <a href="https://rush.ktpnu.com" target="_blank" rel="noreferrer" className="font-semibold">
+          rush.ktpnu.com
+        </a>
+        . Our rush process includes a variety of group and individual events designed to help us get to know you better. Some events focus on your technical abilities, while others look at your social skills and how well you work with others.
+      </>
+    ),
+  },
+  {
+    question: "Do I have to attend every rush event?",
+    answer: (
+      <>
+        Yes. If you have extenuating circumstances, reach out to{" "}
+        <a href="mailto:ktpnorthwestern@gmail.com" className="font-semibold">
+          ktpnorthwestern@gmail.com
+        </a>
+        .
+      </>
+    ),
+  },
+  {
+    question: "Who can rush?",
+    answer:
+      "Our rush class is mostly freshmen and sophomores, with limited space for upperclassmen. Don't let this discourage you, though. If you're interested, apply!",
+  },
+  {
+    question: "Are there any requirements (GPA, internships, etc.) to apply?",
+    answer:
+      "No, though we do consider these in your application. We assess not just where you are now, but your potential for growth and development.",
+  },
+  {
+    question: "If I don't get a bid, can I rush again?",
+    answer:
+      "Yes! Many of our members rushed more than once, and we don't see that as a bad thing.",
+  },
+  {
+    question: "What do I get as a member of KTP?",
+    answer:
+      "You get access to our current members and alumni, many of whom work or have worked at some of the most interesting and prestigious tech companies in the world. You can ask them about referrals, recruiting advice, mock interviews, or anything else. We also place a strong emphasis on technical development: honing your technical skills, exploring the niches you're interested in, working on fun and interesting projects, landing internships, and more.",
+  },
 ];
 
-function FAQElement(faq: { question: string; answer: string }) {
+function FAQElement(faq: { question: string; answer: ReactNode }) {
   return (
     <div key={faq.question}>
       <dt className="text-lg font-medium leading-6 text-white">
