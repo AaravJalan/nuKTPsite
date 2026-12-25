@@ -1,5 +1,9 @@
 import React from "react";
 import { ref, get, child } from "../../../localPortal/database";
+import {
+  clearPortalSessionHint,
+  setPortalSessionHint,
+} from "../../../utils/portalSessionHint";
 import Swal from "sweetalert2";
 import "../portal.css";
 import "../portal-world.css";
@@ -25,6 +29,7 @@ class GoogleRedirect extends React.Component<{firebase:any,provider:any,database
         const userEmail = typeof user.email === "string" ? user.email : "";
         if (!userEmail.includes("northwestern.edu")) {
           this.willRefresh = true;
+          clearPortalSessionHint();
           this.props.firebase.auth().signOut();
           Swal.fire({
             icon: "error",
@@ -42,6 +47,7 @@ class GoogleRedirect extends React.Component<{firebase:any,provider:any,database
         get(child(dbref, "users/" + user.uid))
           .then((snapshot) => {
             if (!snapshot.exists()) {
+              clearPortalSessionHint();
               this.props.firebase.auth().signOut();
               Swal.fire({
                 icon: "error",
@@ -58,6 +64,7 @@ class GoogleRedirect extends React.Component<{firebase:any,provider:any,database
 
             if (isAllowed) {
               if (data.signed_up===true) {
+                setPortalSessionHint(user.uid);
                 document.getElementById("loadingtext")!.innerHTML =
                   "Redirecting to member page...";
                 window.location.href = "/member";
@@ -68,6 +75,7 @@ class GoogleRedirect extends React.Component<{firebase:any,provider:any,database
                 window.location.href = "/newuser";
               }
             } else {
+              clearPortalSessionHint();
               this.props.firebase.auth().signOut();
               Swal.fire({
                 icon: "error",
@@ -80,6 +88,7 @@ class GoogleRedirect extends React.Component<{firebase:any,provider:any,database
           })
           .catch((err) => {
             if (String(err).includes("Permission")) {
+              clearPortalSessionHint();
               this.props.firebase.auth().signOut();
               Swal.fire({
                 icon: "error",

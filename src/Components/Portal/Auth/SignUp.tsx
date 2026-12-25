@@ -1,6 +1,12 @@
 import React from "react";
+import { Navigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { ref, child, get } from "../../../localPortal/database";
+import {
+  clearPortalSessionHint,
+  getPortalSessionHint,
+  setPortalSessionHint,
+} from "../../../utils/portalSessionHint";
 import PCGroup from "@images/Branding/groupPC-min.jpg";
 import Logo from "@images/Branding/Logo.png";
 import "../portal.css";
@@ -13,32 +19,89 @@ type AuthProps = {
   database: any;
 };
 
-class SignUp extends React.Component<AuthProps, Record<string, never>> {
+type AuthState = {
+  redirectTo: string | null;
+};
+
+class SignUp extends React.Component<AuthProps, AuthState> {
+  state: AuthState = {
+    redirectTo: null,
+  };
+
+  private active = false;
+  private authRevision = 0;
+  private popupSigningIn = false;
+  private unsubscribeAuth?: () => void;
 
   componentDidMount() {
-    this.props.firebase.auth().onAuthStateChanged((user: any) => {
-      if(user) {
-        const dbRef = ref(this.props.database);
-        get(child(dbRef, "users/" + user.uid)).then((snapshot: any) => {
+    this.active = true;
+    const unsubscribe = this.props.firebase.auth().onAuthStateChanged((user: any) => {
+      if (this.popupSigningIn) return;
+      const request = ++this.authRevision;
+
+      if (!user) {
+        clearPortalSessionHint();
+        return;
+      }
+
+      if (getPortalSessionHint() === user.uid) {
+        if (this.active) this.setState({ redirectTo: "/member" });
+        return;
+      }
+
+      const dbRef = ref(this.props.database);
+      get(child(dbRef, "users/" + user.uid))
+        .then((snapshot: any) => {
+          if (!this.active || request !== this.authRevision || this.popupSigningIn) return;
           if (snapshot.exists()) {
             const val = snapshot.val();
             if (val["allowed"] === true && val["signed_up"]) {
-              window.location.href = "/member";
+              setPortalSessionHint(user.uid);
+              this.setState({ redirectTo: "/member" });
+              return;
             } else if (val["allowed"] === false) {
+              clearPortalSessionHint();
               alert("Incorrect sign out");
               this.props.firebase.auth().signOut();
+            } else {
+              clearPortalSessionHint();
             }
-          } else if (window.location.hostname === 'localhost') {
-            window.location.href = "/newuser";
+          } else if (window.location.hostname === "localhost") {
+            clearPortalSessionHint();
+            this.setState({ redirectTo: "/newuser" });
+            return;
+          } else {
+            clearPortalSessionHint();
           }
         })
-      }
-    })
+        .catch(() => {});
+    });
+
+    if (typeof unsubscribe === "function") {
+      this.unsubscribeAuth = unsubscribe;
+    }
+  }
+
+  componentWillUnmount() {
+    this.active = false;
+    this.authRevision++;
+    this.unsubscribeAuth?.();
+  }
+
+  private navigateTo(path: string) {
+    this.popupSigningIn = false;
+    if (this.active) {
+      this.setState({ redirectTo: path });
+    } else {
+      window.location.href = path;
+    }
   }
 
   completeSignin(result: any) {
     var user = result.user;
     if (!user.email.includes("northwestern.edu") && window.location.hostname !== "localhost") {
+      this.popupSigningIn = false;
+      clearPortalSessionHint();
       this.props.firebase.auth().signOut();
       Swal.fire({
         icon: "error",
@@ -68,17 +131,18 @@ class SignUp extends React.Component<AuthProps, Record<string, never>> {
               willClose: () => {
                 clearInterval(timerInterval);
               },
-            }).then(() => {
-              window.location.href = "/newuser";
-            });
+            }).then(() => this.navigateTo("/newuser"));
             return;
           }
+          this.popupSigningIn = false;
           Swal.fire({
             icon: "error",
             title: "UID not in database",
             text: "Developer error: this shouldn't happen",
           });
         } else if (user_snapshot.val()["authorized"] === false) {
+          this.popupSigningIn = false;
+          clearPortalSessionHint();
           this.props.firebase.auth().signOut();
           Swal.fire({
             title: "Invalid email",
@@ -88,6 +152,7 @@ class SignUp extends React.Component<AuthProps, Record<string, never>> {
             window.location.reload();
           });
         } else if (user_snapshot.val()["signed_up"]) {
+          setPortalSessionHint(user.uid);
           Swal.fire({
             title: "You are already signed up, " + user.displayName + ".",
             icon: "success",
@@ -97,9 +162,7 @@ class SignUp extends React.Component<AuthProps, Record<string, never>> {
             willClose: () => {
               clearInterval(timerInterval);
             },
-          }).then(() => {
-            window.location.href = "/member";
-          });
+          }).then(() => this.navigateTo("/member"));
         } else {
           //needs_signup
           Swal.fire({
@@ -111,13 +174,13 @@ class SignUp extends React.Component<AuthProps, Record<string, never>> {
             willClose: () => {
               clearInterval(timerInterval);
             },
-          }).then(() => {
-            window.location.href = "/newuser";
-          });
+          }).then(() => this.navigateTo("/newuser"));
         }
       })
       .catch((err: any) => {
+        this.popupSigningIn = false;
         if (String(err).includes("Permission") || String(err).includes("PERMISSION")) {
+          clearPortalSessionHint();
           this.props.firebase.auth().signOut();
           Swal.fire({
             title: "Invalid email",
@@ -131,11 +194,13 @@ class SignUp extends React.Component<AuthProps, Record<string, never>> {
   }
 
   signIn = () => {
+    this.popupSigningIn = true;
     this.props.firebase
       .auth()
       .signInWithPopup(this.props.provider)
       .then((result: any) => this.completeSignin(result))
       .catch((error: { code?: string; message?: string }) => {
+        this.popupSigningIn = false;
         if (error.code === "auth/popup-blocked" || error.code === "auth/popup-closed-by-user") {
           window.location.href = "/login";
           return;
@@ -158,6 +223,10 @@ class SignUp extends React.Component<AuthProps, Record<string, never>> {
   };
 
   render() {
+    if (this.state.redirectTo) {
+      return <Navigate to={this.state.redirectTo} replace />;
+    }
+
     return (
       <main className="ktp-portal portal-auth member-sign-in flex">
         <div className="member-sign-in-panel flex-1 px-6 py-12 lg:flex-none lg:px-20 xl:px-24">
