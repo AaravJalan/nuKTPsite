@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 
 import Logo from "@images/Branding/Logo.png";
+import { getPortalSessionHint } from "../../utils/portalSessionHint";
 import { landingNavigation as navigation } from "./navigation";
 
 export default function Hero(props: { maintenance: boolean }) {
   const [activeSection, setActiveSection] = useState("");
+  const [hasSessionHint, setHasSessionHint] = useState(() => Boolean(getPortalSessionHint()));
   const header = useRef<HTMLElement>(null);
   const sectionLinks = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncHint = () => setHasSessionHint(Boolean(getPortalSessionHint()));
+    window.addEventListener("storage", syncHint);
+    return () => window.removeEventListener("storage", syncHint);
+  }, []);
 
   useEffect(() => {
     const bar = header.current;
@@ -80,7 +88,7 @@ export default function Hero(props: { maintenance: boolean }) {
       block: "start",
     });
   };
-  const portalHref = props.maintenance ? "/maintenance" : "/signup";
+  const portalHref = props.maintenance ? "/maintenance" : hasSessionHint ? "/member" : "/signup";
   return (
     <>
       <header ref={header} className="studio-header">

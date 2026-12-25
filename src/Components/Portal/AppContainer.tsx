@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 import { ref, child, get } from "../../localPortal/database";
+import {
+  clearPortalSessionHint,
+  setPortalSessionHint,
+} from "../../utils/portalSessionHint";
 import { isLocalPortalDemo, isReadOnlyLivePortal } from "../../localPortal/config";
 import { localMemberCopyCount, resetDemoData } from "../../localPortal/runtime";
 import { subscribeMemberDirectory } from "../../localPortal/memberDirectory";
@@ -116,6 +121,7 @@ export default function AppContainer(props: { firebase: any, database: any, stor
   const [fullPubDir, setFullPubDir] = useState({});
   const [directoryError, setDirectoryError] = useState("");
   const [directoryAttempt, setDirectoryAttempt] = useState(0);
+  const [signedOutRedirect, setSignedOutRedirect] = useState(false);
   const [activeProfile, setActiveProfile] = useState(currUserUid);
   const value: any = { activeProfile, setActiveProfile };
 
@@ -125,10 +131,12 @@ export default function AppContainer(props: { firebase: any, database: any, stor
     }
     let stopDirectory = () => {};
     let directoryTimeout: number | undefined;
+    let wasSignedIn = false;
     const stopAuth = props.firebase.auth().onAuthStateChanged((user: any) => {
       stopDirectory();
       window.clearTimeout(directoryTimeout);
       if (user) {
+        wasSignedIn = true;
         var newUser: any = {};
         const dbRef = ref(props.database);
         setCurrUserUid(user.uid);
@@ -172,16 +180,30 @@ export default function AppContainer(props: { firebase: any, database: any, stor
           .then((snapshot) => {
             if (!snapshot.exists()) {
               console.warn("Private user data not found");
+              clearPortalSessionHint();
               return;
             }
             const prof = snapshot.val();
             setAdmin(Boolean(prof["admin"]));
+            if (prof["allowed"] === false || prof["authorized"] === false) {
+              clearPortalSessionHint();
+              props.firebase.auth().signOut();
+            } else if (!isLocalPortalDemo && prof["signed_up"]) {
+              setPortalSessionHint(user.uid);
+            } else if (!prof["signed_up"]) {
+              clearPortalSessionHint();
+            }
           })
           .catch((error) => {
             console.error("Error loading user permissions:", error);
           });
       } else {
+        clearPortalSessionHint();
         setFullPubDir({});
+        if (!wasSignedIn) {
+          setSignedOutRedirect(true);
+          return;
+        }
         let timerInterval: any;
         Swal.fire({
           title: "You are signed out. Redirecting to login...",
@@ -192,7 +214,7 @@ export default function AppContainer(props: { firebase: any, database: any, stor
             clearInterval(timerInterval);
           },
         }).then(() => {
-          window.location.href = "/signup";
+          setSignedOutRedirect(true);
         });
       }
     });
@@ -302,6 +324,10 @@ export default function AppContainer(props: { firebase: any, database: any, stor
           </ActiveProfileContext.Provider>
         );
     }
+  }
+
+  if (signedOutRedirect) {
+    return <Navigate to="/signup" replace />;
   }
 
   return (

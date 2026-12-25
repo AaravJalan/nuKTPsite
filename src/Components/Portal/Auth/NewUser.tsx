@@ -5,6 +5,7 @@ import { assignedBannerActivity } from "../Framework/majorBanner";
 import { graduationYear } from "../Tabs/Directory/directoryModel";
 import { loadAcademicCatalogues, initialAcademicSelection, validAcademicSelection } from "./academicCatalogue";
 import { deriveClassFromEmail } from "../../../utils/classFromEmail";
+import { setPortalSessionHint } from "../../../utils/portalSessionHint";
 import Swal from "sweetalert2";
 import { ref, child, get, update } from "../../../localPortal/database";
 import { uploadBytes } from "../../../localPortal/storage";
@@ -236,6 +237,7 @@ class NewUser extends React.Component<any, NewUserState> {
             allowEnterKey:false,
             allowEscapeKey:false,
           }).then((result) => {
+            setPortalSessionHint(this.user?.uid);
             localStorage.setItem("justSetup", "true");
             window.location.href = "/member";
           });
