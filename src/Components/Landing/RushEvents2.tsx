@@ -6,31 +6,31 @@ const timeline = [
   {
     name: "Networking Night",
     description: "Engage in a memorable evening where KTP members forge lasting connections in the tech world.",
-    date: "Day 1: January 11",
+    date: "Day 1 · January 11",
     dateTime: "2027-01-11",
   },
   {
     name: "Coffee Chats",
     description: "Get to know our members over coffee, share your interests, and ask about their KTP experience.",
-    date: "Day 2: January 12",
+    date: "Day 2 · January 12",
     dateTime: "2027-01-12",
   },
   {
     name: "Social Night",
     description: "Meet members, make new friends, and spend a relaxed evening getting to know the KTP community.",
-    date: "Day 3: January 13",
+    date: "Day 3 · January 13",
     dateTime: "2027-01-13",
   },
   {
     name: "Group Interviews",
     description: "Showcase your skills and team dynamics in our collaborative group interviews for prospective members.",
-    date: "Day 4: January 14",
+    date: "Day 4 · January 14",
     dateTime: "2027-01-14",
   },
   {
     name: "Individual Interviews",
     description: "Engage in a focused one-on-one session to explore your potential and alignment with KTP's vision.",
-    date: "Day 5: January 15",
+    date: "Day 5 · January 15",
     dateTime: "2027-01-15",
   },
 ];
@@ -45,7 +45,7 @@ export default function RushEvents2() {
 
   return (
     <LandingSection
-      id="rushevents2"
+      id="rushevents"
       className="studio-rush studio-section relative bg-slate-50 py-24 sm:py-32 overflow-hidden"
       scenery={<PixelWorld scene="stadium" />}
     >

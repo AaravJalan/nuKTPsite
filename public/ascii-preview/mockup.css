@@ -32,20 +32,19 @@ html[data-style="blocks"] .scene { background: radial-gradient(ellipse at 50% 35
 .countdown-numbers span { color:#c3accf; font-size:clamp(11px,1.2vw,13px); letter-spacing:.005em; text-transform:capitalize; }
 .opening-actions {
   display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:stretch;
-  gap:clamp(14px, 2.5vw, 22px); margin-top:clamp(16px, 2.4svh, 24px);
+  gap:clamp(12px, 2vw, 18px); margin-top:clamp(16px, 2.4svh, 24px);
 }
 .opening-actions a {
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  padding:11px 20px; min-height:44px; white-space:nowrap;
-  border-radius:2.5px; border:1px solid #b698da;
-  background:#2d184ad9; color:#f4ebff;
-  box-shadow:inset 0 1px 0 #d8c4ff1a;
-  font-size:15px; line-height:20px; font-weight:600; letter-spacing:-.01em;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:9px 32px; min-height:40px; white-space:nowrap;
+  border-radius:2.5px; border:0.5px solid #b698da8f;
+  background:#2d184a7a; color:#eee4fc;
+  font-size:14px; line-height:20px; font-weight:500; letter-spacing:-.01em;
   text-decoration:none;
   transition:background-color .18s ease, border-color .18s ease, color .18s ease;
 }
-.action-arrow { color:#cab0f3; font-family:"KTP Terminal",monospace; font-size:14px; transition:transform .18s ease, color .18s ease; }
-.opening-actions a:is(:hover,:focus-visible) { background:#4e2a84cc; border-color:#e2d0ff; color:#fff; }
+.action-arrow { color:#b99de0; font-family:"KTP Terminal",monospace; font-size:13px; transition:transform .18s ease, color .18s ease; }
+.opening-actions a:is(:hover,:focus-visible) { background:#4e2a8499; border-color:#d8c4ff; color:#fff; }
 .opening-actions a:is(:hover,:focus-visible) .action-arrow { color:#fff; transform:translate(2px,-2px); }
 .opening-actions a:focus-visible { outline:2px solid #b695e3; outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) {

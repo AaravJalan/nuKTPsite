@@ -4,6 +4,6 @@ export const landingNavigation = [
   { name: "Leadership", href: "#team" },
   { name: "Pillars", href: "#pillars" },
   { name: "Placements", href: "#logocloud" },
-  { name: "Rush", href: "#rushevents2" },
+  { name: "Rush", href: "#rushevents" },
   { name: "FAQ", href: "#faq" },
 ];
